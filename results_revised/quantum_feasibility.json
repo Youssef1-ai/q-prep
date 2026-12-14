@@ -1,0 +1,26 @@
+{
+  "scope": "feasibility only; state-vector simulator; no quantum advantage claimed",
+  "n_qubits": 3,
+  "n_layers": 2,
+  "n_samples": 200,
+  "optimizer_steps": 120,
+  "embedding": "AngleEmbedding(rotation='Y') on min-max rescaled latent * pi",
+  "ansatz": "StronglyEntanglingLayers",
+  "readout": "linear map of PauliZ expectations",
+  "trainer": "numpy-fallback",
+  "latent_rescale": {
+    "lo": [
+      -23.919497,
+      -5.3137865,
+      -50.71186
+    ],
+    "span": [
+      107.431907,
+      27.3359365,
+      61.803872
+    ]
+  },
+  "pennylane_version": "0.45.1",
+  "r2_latent_reconstruction_unit_box": 0.5383291309480664,
+  "mse_latent_reconstruction_unit_box": 0.01763029445971713
+}

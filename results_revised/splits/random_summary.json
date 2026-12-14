@@ -1,0 +1,14 @@
+{
+  "split": "random",
+  "seed": 42,
+  "fractions": {
+    "train": 0.7,
+    "val": 0.15,
+    "test": 0.15
+  },
+  "n_total": 129012,
+  "n_train": 90308,
+  "n_val": 19352,
+  "n_test": 19352,
+  "overlap": 0
+}

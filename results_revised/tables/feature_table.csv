@@ -1,0 +1,12 @@
+feature,description,unit,signed_or_near_zero,conversion
+A,Rotational constant A (GHz),GHz,False,
+B,Rotational constant B (GHz),GHz,False,
+C,Rotational constant C (GHz),GHz,False,
+alpha,Isotropic polarizability (Bohr^3),Bohr^3,False,
+homo,HOMO energy (eV; converted from Hartree),eV,True,converted from Hartree by 27.211386245988 eV/Hartree
+lumo,LUMO energy (eV; converted from Hartree),eV,True,converted from Hartree by 27.211386245988 eV/Hartree
+gap,HOMO-LUMO gap (eV; converted from Hartree),eV,False,converted from Hartree by 27.211386245988 eV/Hartree
+r2,Electronic spatial extent (Bohr^2),Bohr^2,False,
+zpve,Zero-point vibrational energy (eV; converted from Hartree),eV,False,converted from Hartree by 27.211386245988 eV/Hartree
+cv,Heat capacity at 298.15 K (cal mol^-1 K^-1),cal mol^-1 K^-1,False,
+u0,Internal energy at 0 K (Hartree),Hartree,True,

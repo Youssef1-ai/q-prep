@@ -1,25 +1,36 @@
-"""Backward-compatible shim.
+"""Deprecated compatibility shim.
 
-The algorithm now lives in the installable ``molcompress`` package:
+The pre-revision ``PhysicsInformedCompressor`` was removed: its loss contained
+the undefined ``L_nonlinear`` term, its scaler saw the test set, and it reported
+a mixed-unit aggregate error.  The replacement is the single documented
+architecture in ``molcompress.models.QPrepAE``.
 
-    from molcompress import Compressor
-
-This module is kept so older scripts and tests that import
-``physics_compressor`` continue to work unchanged.
+Importing this module succeeds, but the old names raise an explanatory
+``AttributeError`` so that stale scripts fail loudly rather than silently using
+the wrong model.
 """
+from __future__ import annotations
 
-from molcompress.core import (
-    FEATURE_NAMES,
-    GAP_NAME,
-    HOMO_NAME,
-    LUMO_NAME,
-    PhysicsInformedCompressor,
-)
+import sys
+from pathlib import Path
 
-__all__ = [
-    "PhysicsInformedCompressor",
-    "FEATURE_NAMES",
-    "HOMO_NAME",
-    "LUMO_NAME",
-    "GAP_NAME",
-]
+sys.path.insert(0, str(Path(__file__).resolve().parent / "src"))
+
+_REPLACEMENTS = {
+    "PhysicsInformedCompressor": "molcompress.models.QPrepAE",
+    "FEATURE_NAMES": "molcompress.config.FEATURES",
+    "HOMO_NAME": "'homo' (see molcompress.config.FEATURES)",
+    "LUMO_NAME": "'lumo' (see molcompress.config.FEATURES)",
+    "GAP_NAME": "'gap' (see molcompress.config.FEATURES)",
+}
+
+__all__: list[str] = []
+
+
+def __getattr__(name: str):
+    if name in _REPLACEMENTS:
+        raise AttributeError(
+            f"physics_compressor.{name} was removed in the Q-PREP revision; "
+            f"use {_REPLACEMENTS[name]} instead."
+        )
+    raise AttributeError(f"module 'physics_compressor' has no attribute {name!r}")

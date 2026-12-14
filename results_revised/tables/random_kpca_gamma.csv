@@ -1,0 +1,5 @@
+gamma,val_recon_mse_standardized,split
+0.01,0.6985094050656069,random
+0.05,0.6255779096032043,random
+0.1,0.5952150918283626,random
+0.5,0.7607079969336293,random

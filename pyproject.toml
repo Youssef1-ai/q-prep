@@ -4,27 +4,28 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "molcompress"
-version = "0.1.0"
-description = "Physics-informed 3D compression and viability screening for QM9 molecules"
+version = "2.0.0"
+description = "Q-PREP v2: physics-regularized 3D autoencoder for QM9 property compression"
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
-authors = [{ name = "ISEF Virtual Molecular Screening Project" }]
+authors = [{ name = "Youssef Saeid" }]
 dependencies = [
-    "torch>=2.0",
-    "numpy>=1.24",
-    "pandas>=2.0",
-    "scikit-learn>=1.3",
-    "joblib>=1.3",
-    "plotly>=5.18",
+    "numpy>=2.3",
+    "pandas>=2.2",
+    "scipy>=1.14",
+    "scikit-learn>=1.5",
+    "joblib>=1.4",
+    "matplotlib>=3.9",
+    "torch>=2.5",
+    "rdkit>=2024.3",
+    "plotly>=5.24",
 ]
 
 [project.optional-dependencies]
-dashboard = ["streamlit>=1.60"]
+dashboard = ["streamlit>=1.40"]
+quantum = ["pennylane>=0.38"]
 notebook = ["nbformat>=5.9", "nbclient>=0.9", "ipykernel>=6.29"]
-
-[project.scripts]
-molcompress-evaluate = "molcompress.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

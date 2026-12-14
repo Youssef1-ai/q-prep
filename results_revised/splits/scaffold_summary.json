@@ -1,0 +1,18 @@
+{
+  "split": "scaffold",
+  "seed": 42,
+  "fractions": {
+    "train": 0.7,
+    "val": 0.15,
+    "test": 0.15
+  },
+  "n_total": 129012,
+  "n_train": 91374,
+  "n_val": 16678,
+  "n_test": 20960,
+  "overlap": 0,
+  "n_scaffold_groups": 27857,
+  "n_scaffolds_train": 19499,
+  "n_scaffolds_val": 4179,
+  "n_scaffolds_test": 4179
+}

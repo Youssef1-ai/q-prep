@@ -1,0 +1,111 @@
+split,model,model_label,target,metric,mean,sd,n_seeds
+random,pca,PCA (3 components),gap,R2,0.8114186891268793,0.0,1
+random,pca,PCA (3 components),gap,MAE,0.42924549422454017,0.0,1
+random,pca,PCA (3 components),gap,RMSE,0.5582318157394305,0.0,1
+random,pca,PCA (3 components),u0_thermodynamic_stability,R2,0.47615612356569015,0.0,1
+random,pca,PCA (3 components),u0_thermodynamic_stability,MAE,22.80018274038323,0.0,1
+random,pca,PCA (3 components),u0_thermodynamic_stability,RMSE,29.09152080469173,0.0,1
+random,pca,PCA (3 components),binary_stability,stability_threshold_ev,2.0,0.0,1
+random,pca,PCA (3 components),binary_stability,stability_prevalence_test,0.999896651508888,0.0,1
+random,pca,PCA (3 components),binary_stability,stability_score_R2,0.0015101609420694606,0.0,1
+random,pca,PCA (3 components),binary_stability,stability_score_MAE,0.00035554315417065654,0.0,1
+random,pca,PCA (3 components),binary_stability,stability_ROC_AUC,0.999922480620155,0.0,1
+random,kpca,"Kernel PCA (RBF, 3 components)",gap,R2,0.5990444188632218,0.0,1
+random,kpca,"Kernel PCA (RBF, 3 components)",gap,MAE,0.6375122143338551,0.0,1
+random,kpca,"Kernel PCA (RBF, 3 components)",gap,RMSE,0.8139793574832139,0.0,1
+random,kpca,"Kernel PCA (RBF, 3 components)",u0_thermodynamic_stability,R2,0.23018087864307124,0.0,1
+random,kpca,"Kernel PCA (RBF, 3 components)",u0_thermodynamic_stability,MAE,26.52468512723748,0.0,1
+random,kpca,"Kernel PCA (RBF, 3 components)",u0_thermodynamic_stability,RMSE,35.26629504775923,0.0,1
+random,kpca,"Kernel PCA (RBF, 3 components)",binary_stability,stability_threshold_ev,2.0,0.0,1
+random,kpca,"Kernel PCA (RBF, 3 components)",binary_stability,stability_prevalence_test,0.999896651508888,0.0,1
+random,kpca,"Kernel PCA (RBF, 3 components)",binary_stability,stability_score_R2,0.00021162666095464466,0.0,1
+random,kpca,"Kernel PCA (RBF, 3 components)",binary_stability,stability_score_MAE,0.00023002511805968412,0.0,1
+random,kpca,"Kernel PCA (RBF, 3 components)",binary_stability,stability_ROC_AUC,0.8951937984496123,0.0,1
+random,linear,Linear AE (3D),gap,R2,0.8089188788000488,0.002501646421747717,5
+random,linear,Linear AE (3D),gap,MAE,0.43244698627606726,0.003068149362943228,5
+random,linear,Linear AE (3D),gap,RMSE,0.561909898988091,0.0036840786422907023,5
+random,linear,Linear AE (3D),u0_thermodynamic_stability,R2,0.47931335402292596,0.0026964310133973718,5
+random,linear,Linear AE (3D),u0_thermodynamic_stability,MAE,22.735930477788646,0.05450270939965673,5
+random,linear,Linear AE (3D),u0_thermodynamic_stability,RMSE,29.003642639396,0.07507083784268832,5
+random,linear,Linear AE (3D),binary_stability,stability_threshold_ev,2.0,0.0,5
+random,linear,Linear AE (3D),binary_stability,stability_prevalence_test,0.999896651508888,0.0,5
+random,linear,Linear AE (3D),binary_stability,stability_score_R2,0.001483116445767818,2.4967976946054334e-05,5
+random,linear,Linear AE (3D),binary_stability,stability_score_MAE,0.0003535608569665998,1.917736202119162e-06,5
+random,linear,Linear AE (3D),binary_stability,stability_ROC_AUC,0.9999276485788113,1.1555906860505093e-05,5
+random,vanilla,Vanilla AE (lambda=0),gap,R2,0.49472083199813904,0.08783679436380651,5
+random,vanilla,Vanilla AE (lambda=0),gap,MAE,0.7043172462097173,0.0675434642000353,5
+random,vanilla,Vanilla AE (lambda=0),gap,RMSE,0.9111240237113319,0.07750636344997598,5
+random,vanilla,Vanilla AE (lambda=0),u0_thermodynamic_stability,R2,0.4679731371613941,0.07070525796772688,5
+random,vanilla,Vanilla AE (lambda=0),u0_thermodynamic_stability,MAE,22.811648963007944,1.4588381023915695,5
+random,vanilla,Vanilla AE (lambda=0),u0_thermodynamic_stability,RMSE,29.265688044457544,1.9546200463940109,5
+random,vanilla,Vanilla AE (lambda=0),binary_stability,stability_threshold_ev,2.0,0.0,5
+random,vanilla,Vanilla AE (lambda=0),binary_stability,stability_prevalence_test,0.999896651508888,0.0,5
+random,vanilla,Vanilla AE (lambda=0),binary_stability,stability_score_R2,0.002146500358790537,0.0011002205856731617,5
+random,vanilla,Vanilla AE (lambda=0),binary_stability,stability_score_MAE,0.0003577767798554656,4.3709484110299995e-05,5
+random,vanilla,Vanilla AE (lambda=0),binary_stability,stability_ROC_AUC,0.9974806201550388,0.002662094461809274,5
+random,qprep,Q-PREP (Physics-Regularized AE),gap,R2,0.5694568121015944,0.03448888234824806,5
+random,qprep,Q-PREP (Physics-Regularized AE),gap,MAE,0.6568948710120556,0.02457148817957027,5
+random,qprep,Q-PREP (Physics-Regularized AE),gap,RMSE,0.8429287536284736,0.0340183461125662,5
+random,qprep,Q-PREP (Physics-Regularized AE),u0_thermodynamic_stability,R2,0.4503207930651222,0.10662207874926713,5
+random,qprep,Q-PREP (Physics-Regularized AE),u0_thermodynamic_stability,MAE,22.956837961494575,2.126437564884449,5
+random,qprep,Q-PREP (Physics-Regularized AE),u0_thermodynamic_stability,RMSE,29.693966522216492,2.811631969651155,5
+random,qprep,Q-PREP (Physics-Regularized AE),binary_stability,stability_threshold_ev,2.0,0.0,5
+random,qprep,Q-PREP (Physics-Regularized AE),binary_stability,stability_prevalence_test,0.999896651508888,0.0,5
+random,qprep,Q-PREP (Physics-Regularized AE),binary_stability,stability_score_R2,0.001956623737520813,0.0018809586228528633,5
+random,qprep,Q-PREP (Physics-Regularized AE),binary_stability,stability_score_MAE,0.0003471783385044191,9.286460736324322e-05,5
+random,qprep,Q-PREP (Physics-Regularized AE),binary_stability,stability_ROC_AUC,0.9698217054263566,0.06696821661108257,5
+scaffold,pca,PCA (3 components),gap,R2,0.8151958341857727,0.0,1
+scaffold,pca,PCA (3 components),gap,MAE,0.4155611498540994,0.0,1
+scaffold,pca,PCA (3 components),gap,RMSE,0.5438888917800107,0.0,1
+scaffold,pca,PCA (3 components),u0_thermodynamic_stability,R2,0.4996570406686862,0.0,1
+scaffold,pca,PCA (3 components),u0_thermodynamic_stability,MAE,22.37179469111141,0.0,1
+scaffold,pca,PCA (3 components),u0_thermodynamic_stability,RMSE,28.605889652296984,0.0,1
+scaffold,pca,PCA (3 components),binary_stability,stability_threshold_ev,2.0,0.0,1
+scaffold,pca,PCA (3 components),binary_stability,stability_prevalence_test,0.9999522900763359,0.0,1
+scaffold,pca,PCA (3 components),binary_stability,stability_score_R2,-0.0010995446984611856,0.0,1
+scaffold,pca,PCA (3 components),binary_stability,stability_score_MAE,0.0003757124629381248,0.0,1
+scaffold,pca,PCA (3 components),binary_stability,stability_ROC_AUC,0.9997614389999523,0.0,1
+scaffold,kpca,"Kernel PCA (RBF, 3 components)",gap,R2,0.5749959440456279,0.0,1
+scaffold,kpca,"Kernel PCA (RBF, 3 components)",gap,MAE,0.6469653188705469,0.0,1
+scaffold,kpca,"Kernel PCA (RBF, 3 components)",gap,RMSE,0.8248041700117893,0.0,1
+scaffold,kpca,"Kernel PCA (RBF, 3 components)",u0_thermodynamic_stability,R2,0.2543843532793756,0.0,1
+scaffold,kpca,"Kernel PCA (RBF, 3 components)",u0_thermodynamic_stability,MAE,26.017887707687102,0.0,1
+scaffold,kpca,"Kernel PCA (RBF, 3 components)",u0_thermodynamic_stability,RMSE,34.92038869167747,0.0,1
+scaffold,kpca,"Kernel PCA (RBF, 3 components)",binary_stability,stability_threshold_ev,2.0,0.0,1
+scaffold,kpca,"Kernel PCA (RBF, 3 components)",binary_stability,stability_prevalence_test,0.9999522900763359,0.0,1
+scaffold,kpca,"Kernel PCA (RBF, 3 components)",binary_stability,stability_score_R2,-6.19328408091313e-05,0.0,1
+scaffold,kpca,"Kernel PCA (RBF, 3 components)",binary_stability,stability_score_MAE,0.00018639242479374585,0.0,1
+scaffold,kpca,"Kernel PCA (RBF, 3 components)",binary_stability,stability_ROC_AUC,0.8961782527792357,0.0,1
+scaffold,linear,Linear AE (3D),gap,R2,0.8251680427740784,0.012679146324623922,5
+scaffold,linear,Linear AE (3D),gap,MAE,0.40283295549554765,0.016569676952925487,5
+scaffold,linear,Linear AE (3D),gap,RMSE,0.5287263101804638,0.019401993758958357,5
+scaffold,linear,Linear AE (3D),u0_thermodynamic_stability,R2,0.49069029972097483,0.012355120182087502,5
+scaffold,linear,Linear AE (3D),u0_thermodynamic_stability,MAE,22.552023852265087,0.24793486960942157,5
+scaffold,linear,Linear AE (3D),u0_thermodynamic_stability,RMSE,28.85939444748023,0.3484413097888094,5
+scaffold,linear,Linear AE (3D),binary_stability,stability_threshold_ev,2.0,0.0,5
+scaffold,linear,Linear AE (3D),binary_stability,stability_prevalence_test,0.999952290076336,1.2412670766236366e-16,5
+scaffold,linear,Linear AE (3D),binary_stability,stability_score_R2,-0.0012345685190348731,0.00019714734617802524,5
+scaffold,linear,Linear AE (3D),binary_stability,stability_score_MAE,0.0003887963112983995,1.8035987612351857e-05,5
+scaffold,linear,Linear AE (3D),binary_stability,stability_ROC_AUC,0.9997328116799465,4.267508903096083e-05,5
+scaffold,vanilla,Vanilla AE (lambda=0),gap,R2,0.5556107460419633,0.04950047943517076,5
+scaffold,vanilla,Vanilla AE (lambda=0),gap,MAE,0.642884309271528,0.0472537842539339,5
+scaffold,vanilla,Vanilla AE (lambda=0),gap,RMSE,0.842366754677259,0.04677020087445857,5
+scaffold,vanilla,Vanilla AE (lambda=0),u0_thermodynamic_stability,R2,0.5259400826249637,0.040714156156076355,5
+scaffold,vanilla,Vanilla AE (lambda=0),u0_thermodynamic_stability,MAE,21.564637392566887,0.8959803531878958,5
+scaffold,vanilla,Vanilla AE (lambda=0),u0_thermodynamic_stability,RMSE,27.823356333534946,1.210673761128309,5
+scaffold,vanilla,Vanilla AE (lambda=0),binary_stability,stability_threshold_ev,2.0,0.0,5
+scaffold,vanilla,Vanilla AE (lambda=0),binary_stability,stability_prevalence_test,0.999952290076336,1.2412670766236366e-16,5
+scaffold,vanilla,Vanilla AE (lambda=0),binary_stability,stability_score_R2,-0.0079500217236391,0.015136259810169616,5
+scaffold,vanilla,Vanilla AE (lambda=0),binary_stability,stability_score_MAE,0.00046249695577239256,0.0002802666375011187,5
+scaffold,vanilla,Vanilla AE (lambda=0),binary_stability,stability_ROC_AUC,0.9610668447922134,0.08665765678770687,5
+scaffold,qprep,Q-PREP (Physics-Regularized AE),gap,R2,0.5479886278608241,0.03104250281189519,5
+scaffold,qprep,Q-PREP (Physics-Regularized AE),gap,MAE,0.6608390562388993,0.02077775271641941,5
+scaffold,qprep,Q-PREP (Physics-Regularized AE),gap,RMSE,0.8502032426218415,0.029301116844240437,5
+scaffold,qprep,Q-PREP (Physics-Regularized AE),u0_thermodynamic_stability,R2,0.45856278071952045,0.10694621907521422,5
+scaffold,qprep,Q-PREP (Physics-Regularized AE),u0_thermodynamic_stability,MAE,22.82731437133848,2.3538997345790893,5
+scaffold,qprep,Q-PREP (Physics-Regularized AE),u0_thermodynamic_stability,RMSE,29.64679452296996,2.866402505938,5
+scaffold,qprep,Q-PREP (Physics-Regularized AE),binary_stability,stability_threshold_ev,2.0,0.0,5
+scaffold,qprep,Q-PREP (Physics-Regularized AE),binary_stability,stability_prevalence_test,0.999952290076336,1.2412670766236366e-16,5
+scaffold,qprep,Q-PREP (Physics-Regularized AE),binary_stability,stability_score_R2,-0.0026160230228808425,0.004743373359289567,5
+scaffold,qprep,Q-PREP (Physics-Regularized AE),binary_stability,stability_score_MAE,0.00037718809970462594,0.00019988222767224338,5
+scaffold,qprep,Q-PREP (Physics-Regularized AE),binary_stability,stability_ROC_AUC,0.9192757288038551,0.1803716088243804,5

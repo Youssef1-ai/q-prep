@@ -1,4 +1,4 @@
-# Virtual environment (1.8 GB, machine-specific -- never commit)
+# Virtual environment (machine-specific -- never commit)
 .venv/
 venv/
 env/
@@ -10,15 +10,21 @@ __pycache__/
 .pytest_cache/
 .mypy_cache/
 
-# Build artifacts (the wheel in dist/ is committed on purpose)
+# Build artifacts
 build/
-*.egg
+dist/
 
-# Local data and secrets
+# Data (gdb9.sdf is 224 MB -- rebuilt by scripts/fetch_data.py)
+data/
 qm9.csv
-*.csv.tmp
-.env
 
-# Streamlit / OS
+# Generated consolidated results (results_revised/ is the committed output)
+results/
+
+# Logs and secrets
+*.log
 .streamlit/secrets.toml
+
+# OS junk
 .DS_Store
+Thumbs.db

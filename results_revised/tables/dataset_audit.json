@@ -1,0 +1,130 @@
+{
+  "raw_qm9_rows": 133885,
+  "uncharacterized_removed": 3054,
+  "unparsable_smiles_removed": 1819,
+  "overlap_uncharacterized_and_unparsable": 96,
+  "modelling_rows": 129012,
+  "n_features": 11,
+  "features": [
+    "A",
+    "B",
+    "C",
+    "alpha",
+    "homo",
+    "lumo",
+    "gap",
+    "r2",
+    "zpve",
+    "cv",
+    "u0"
+  ],
+  "units": {
+    "A": "GHz",
+    "B": "GHz",
+    "C": "GHz",
+    "alpha": "Bohr^3",
+    "homo": "eV",
+    "lumo": "eV",
+    "gap": "eV",
+    "r2": "Bohr^2",
+    "zpve": "eV",
+    "cv": "cal mol^-1 K^-1",
+    "u0": "Hartree"
+  },
+  "non_definitional_constraint": "S=(H298-G298)/298.15 K from independent QM9 columns; predicted from the 3D latent (never an input). HOMO-LUMO identity enforced in eV.",
+  "identity_noise": {
+    "mean_signed_ev": -3.100543963479396e-06,
+    "mean_abs_ev": 0.0006860639013608656,
+    "std_ev": 0.0013663328172748657,
+    "max_abs_ev": 0.002721138624600883
+  },
+  "quick_mode": false,
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "epochs": 160,
+  "batch_size": 2048,
+  "feature_table": [
+    {
+      "feature": "A",
+      "description": "Rotational constant A (GHz)",
+      "unit": "GHz",
+      "signed_or_near_zero": false,
+      "conversion": ""
+    },
+    {
+      "feature": "B",
+      "description": "Rotational constant B (GHz)",
+      "unit": "GHz",
+      "signed_or_near_zero": false,
+      "conversion": ""
+    },
+    {
+      "feature": "C",
+      "description": "Rotational constant C (GHz)",
+      "unit": "GHz",
+      "signed_or_near_zero": false,
+      "conversion": ""
+    },
+    {
+      "feature": "alpha",
+      "description": "Isotropic polarizability (Bohr^3)",
+      "unit": "Bohr^3",
+      "signed_or_near_zero": false,
+      "conversion": ""
+    },
+    {
+      "feature": "homo",
+      "description": "HOMO energy (eV; converted from Hartree)",
+      "unit": "eV",
+      "signed_or_near_zero": true,
+      "conversion": "converted from Hartree by 27.211386245988 eV/Hartree"
+    },
+    {
+      "feature": "lumo",
+      "description": "LUMO energy (eV; converted from Hartree)",
+      "unit": "eV",
+      "signed_or_near_zero": true,
+      "conversion": "converted from Hartree by 27.211386245988 eV/Hartree"
+    },
+    {
+      "feature": "gap",
+      "description": "HOMO-LUMO gap (eV; converted from Hartree)",
+      "unit": "eV",
+      "signed_or_near_zero": false,
+      "conversion": "converted from Hartree by 27.211386245988 eV/Hartree"
+    },
+    {
+      "feature": "r2",
+      "description": "Electronic spatial extent (Bohr^2)",
+      "unit": "Bohr^2",
+      "signed_or_near_zero": false,
+      "conversion": ""
+    },
+    {
+      "feature": "zpve",
+      "description": "Zero-point vibrational energy (eV; converted from Hartree)",
+      "unit": "eV",
+      "signed_or_near_zero": false,
+      "conversion": "converted from Hartree by 27.211386245988 eV/Hartree"
+    },
+    {
+      "feature": "cv",
+      "description": "Heat capacity at 298.15 K (cal mol^-1 K^-1)",
+      "unit": "cal mol^-1 K^-1",
+      "signed_or_near_zero": false,
+      "conversion": ""
+    },
+    {
+      "feature": "u0",
+      "description": "Internal energy at 0 K (Hartree)",
+      "unit": "Hartree",
+      "signed_or_near_zero": true,
+      "conversion": ""
+    }
+  ]
+}

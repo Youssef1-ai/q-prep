@@ -1,165 +1,233 @@
-# Virtual Molecular Screening Dashboard
+# Q-PREP — Physics-Regularized Autoencoder for QM9
 
-Physics-informed dimensionality reduction of QM9 molecules: 11 descriptors → a
-3D latent space, with the HOMO–LUMO reactivity law enforced **during training**
-in physical units.
+Compressing **11 quantum-chemical descriptors** of a molecule into a **3-dimensional
+latent vector** — and back — while a differentiable penalty forces the reconstruction
+to obey the HOMO–LUMO identity `gap = lumo − homo` in electron-volts, and a second head
+predicts a **non-definitional** thermodynamic quantity (entropy) from the same 3D code.
 
-## Files
+This is the revised Q-PREP study (v2). The earlier version called the model a "PINN"
+and advertised "quantum-ready" compression; both claims are removed here. The model is
+an **autoencoder with physics regularization**, and the PennyLane component is a
+3-qubit **simulator feasibility check only**.
 
-| File | Part | Purpose |
-|------|------|---------|
-| `src/molcompress/` | 1 | **Installable package.** Simple API: `Compressor`, `compare`, `load_dataset`, `save_artifacts` |
-| `pyproject.toml` | 1 | Package metadata; builds `dist/molcompress-0.1.0-py3-none-any.whl` |
-| `physics_compressor.py` | 1 | Backward-compatible shim re-exporting the package's core class |
-| `evaluate.py` | 2 | Thin CLI wrapper around `molcompress.compare()` |
-| `QM9_Comparison.ipynb` | 2 | **Colab-ready, executed notebook** with the PCA-vs-PINN comparison and plots |
-| `app.py` | 3 | Streamlit dashboard: viability screener + judge-facing PCA vs. PINN comparison |
-| `dist/` | — | Built wheel to upload to Google Colab |
-| `requirements.txt` | — | Dependencies for running everything in one environment |
-| `qm9.csv` | — | Place your QM9 CSV here (optional; demo data used if absent) |
+---
 
-## Quickstart
+## Why this matters
 
-A ready-to-use `.venv` with all dependencies (CPU-only PyTorch) is included
-in this folder. If you need to recreate it:
+Screening large chemical libraries means touching enormous tables of quantum-chemical
+properties: QM9 alone is 133,885 molecules × 11 descriptors, and each descriptor costs
+seconds to hours of DFT to produce. Two practical problems follow, and this project
+targets both:
 
-```bash
-python -m venv .venv
-source .venv/bin/activate             # Windows: .venv\Scripts\activate
-pip install torch --index-url https://download.pytorch.org/whl/cpu
-pip install -r requirements.txt
+1. **Compact, information-dense representations.** A 3D code that still reconstructs
+   all 11 properties is cheap to store, index, visualize and feed to downstream models.
+   Here it retains substantially more information than a 3-component PCA (56–58 % lower
+   reconstruction error, p < 10⁻³⁰⁰), i.e. geometry, polarizability, orbital energies and
+   thermodynamic quantities survive a 3.7× dimensionality reduction.
+2. **Physical consistency is not optional in chemistry.** Generic compression treats
+   descriptors as independent coordinates and happily produces reconstructions that
+   violate known physics. Q-PREP builds the identity into the training objective, so
+   the latent space is regularized toward reconstructions that are chemically
+   self-consistent — which is exactly what makes the same model usable as a
+   **sanity checker** for user-supplied or generated molecules: a corrupted or edited
+   row (wrong gap, swapped orbitals, shifted thermochemistry) gets a high
+   reconstruction error and is flagged. On synthetic corruptions the reconstruction
+   detector reaches **ROC-AUC 0.998** (magnitude corruptions) and **0.899**
+   (identity-breaking corruptions), versus 0.836 / 0.830 for a hand-written algebraic
+   rule.
+
+The honest caveat, stated up front: in QM9 `gap` is *defined* as `lumo − homo`, so any
+affine model preserves the identity by construction. PCA's ~10⁻⁵ eV violation is not an
+achievement. The physics term earns its keep as a **regularizer of the compressed
+representation** and as a **stability filter outside the dataset manifold** — not as a
+headline "PINN beats PCA" claim, and not as a substitute for DFT.
+
+---
+
+## The idea of the algorithm
+
+```
+11 descriptors → 64 → 32 → [ 3 ] → 32 → 64 → 11   (SiLU, linear output)
 ```
 
-Run the project:
+* **Inputs (11):** rotational constants `A, B, C` (GHz), isotropic polarizability
+  `alpha` (Bohr³), frontier orbital energies `homo`, `lumo` and `gap` (eV), electronic
+  spatial extent `r2` (Bohr²), zero-point vibrational energy `zpve` (eV), heat capacity
+  `cv` (cal·mol⁻¹·K⁻¹), internal energy `u0` (Hartree). Electronic descriptors and ZPVE
+  are converted from Hartree with 27.211386245988 eV/Ha so every term in the physics
+  loss shares one unit.
+* **Training loss:**
 
-```bash
-source .venv/bin/activate
-python evaluate.py                    # trains, evaluates, writes artifacts/
-streamlit run app.py
+  ```
+  L = MSE(x, x̂)  +  λ · mean( [(ĝap − (LUMÔ − HÔMO)) / σ_gap]² )  +  λ · MSE(S, Ŝ)
+  ```
+
+  The gap penalty is applied to the **reconstruction**, computed **after unscaling**
+  (differentiable torch buffers, not NumPy) so gradients reach the encoder. λ is swept
+  over `{0, 0.1, 1, 5, 20}` and the physics operating point is chosen on **validation**
+  reconstruction MSE.
+* **Entropy head (non-definitional):** `S = (H₂₉₈ − G₂₉₈)/298.15 K` is computed from two
+  QM9 columns that are **never model inputs**, and is predicted from the 3D latent. The
+  network predicts entropy instead of restating `G = H − TS`.
+* **Leakage-free protocol:** 70/15/15 splits, both **random** and **Bemis–Murcko
+  scaffold** (GroupShuffleSplit on RDKit scaffolds); scaler and A/B/C clip bounds fitted
+  on **training rows only**; 5 seeds; paired Wilcoxon tests with Holm correction and
+  2,000-sample bootstrap confidence intervals.
+* **Baselines:** PCA (3), Kernel PCA (RBF, 3), Linear AE (3D), Vanilla AE (λ = 0).
+* **Anomaly detection:** four detectors — algebraic `rule_gap`, reconstruction SPE,
+  latent Mahalanobis, post-reconstruction gap residual — with thresholds calibrated on
+  validation only. Two synthetic corruption families: **A** (magnitude/OOD) and **B**
+  (broken physical identity).
+
+---
+
+## Results (test set, 5 seeds, mean ± s.d.)
+
+### Reconstruction and physical consistency
+
+| Split | Model | Test MSE (std. units) | Gap violation (eV) | Entropy MAE (J·mol⁻¹·K⁻¹) |
+|---|---|---|---|---|
+| random | PCA (3 comp.) | 0.2393 | 8.2×10⁻⁶ | — |
+| random | Kernel PCA (RBF) | 0.5990 | 4.1×10⁻⁵ | — |
+| random | Linear AE (3D) | 0.2392 ± 0.0000 | 1.8×10⁻³ | — |
+| random | Vanilla AE (λ = 0) | 0.1036 ± 0.0018 | 1.25×10⁻² | — |
+| random | **Q-PREP** | **0.1046 ± 0.0014** | **7.3×10⁻³ ± 3.4×10⁻⁴** | **7.38 ± 0.08** |
+| scaffold | PCA (3 comp.) | 0.2713 | 8.4×10⁻⁶ | — |
+| scaffold | Kernel PCA (RBF) | 0.6243 | 3.8×10⁻⁵ | — |
+| scaffold | Linear AE (3D) | 0.2698 ± 0.0024 | 1.2×10⁻² | — |
+| scaffold | Vanilla AE (λ = 0) | 0.1086 ± 0.0023 | 1.1×10⁻² | — |
+| scaffold | **Q-PREP** | **0.1130 ± 0.0032** | **7.7×10⁻³ ± 7.0×10⁻⁴** | **7.72 ± 0.12** |
+
+Paired tests (per-molecule MSE, Holm-corrected):
+
+* vs **PCA**: **+56.3 %** improvement, 95 % CI [55.5, 57.0] (random) and **+58.4 %**,
+  CI [57.7, 59.0] (scaffold), p ≈ 0.
+* vs **Kernel PCA**: +82.5 % (random), +81.9 % (scaffold), p ≈ 0.
+* vs **Vanilla AE**: **−1.0 %** (random, p = 1.1×10⁻⁸) and −4.0 % (scaffold,
+  p = 4.0×10⁻¹⁰³). The physics term costs a small amount of pure reconstruction —
+  reported, not hidden. What it buys is a **41 % lower gap violation** (random) with a
+  10× tighter seed-to-seed spread.
+
+### Ablation (λ = 0.1, test)
+
+| Split | Variant | Test MSE | Gap violation (eV) | Entropy MAE |
+|---|---|---|---|---|
+| random | recon only | 0.1036 | 1.25×10⁻² | — |
+| random | recon + gap | 0.1023 | 7.9×10⁻³ | — |
+| random | recon + entropy | 0.1047 | 1.29×10⁻² | 31.0 |
+| random | **all terms** | 0.1046 | **7.3×10⁻³** | **7.38** |
+
+Each term does what it claims: the gap penalty halves the violation, the entropy head
+cuts entropy error ~4×, and the combination gives the best of both.
+
+### Downstream probes (Ridge on the 3D latent, random split)
+
+| Target | Q-PREP R² | PCA R² |
+|---|---|---|
+| gap | 0.569 | 0.811 |
+| u0 (thermodynamic stability proxy) | 0.450 | 0.476 |
+
+PCA is (unsurprisingly) a stronger linear probe for a linear target — an honest
+negative result, left in.
+
+### Anomaly detection (Q-PREP, test)
+
+| Split | Task | rule_gap | reconstruction SPE | latent Mahalanobis |
+|---|---|---|---|---|
+| random | A (magnitude) | 0.836 | **0.998** | 0.814 |
+| random | B (identity) | 0.830 | **0.899** | 0.433 |
+| scaffold | A (magnitude) | 0.822 | **0.998** | 0.832 |
+| scaffold | B (identity) | 0.838 | **0.899** | 0.720 |
+
+FPR@95 % TPR for SPE: 0.0065 (Task A) and 0.56 (Task B) on the random split. A
+hand-written algebraic check needs the molecule's own gap and is blind to magnitude
+corruption (FPR = 1.0); the autoencoder catches both families without being told the
+rule.
+
+---
+
+## Repository layout
+
+| Path | Purpose |
+|---|---|
+| `src/molcompress/` | `config.py` (features, units, constants), `data.py` (loading, splits, scaling), `models.py` (`QPrepAE`, baselines), `physics.py` (gap penalty, entropy), `metrics.py`, `baselines.py`, `probe.py`, `anomaly.py`, `pipeline.py` (orchestration), `quantum_demo.py` |
+| `evaluate.py` | CLI study driver (`--quick`, `--resume`, split/seed selection) |
+| `app.py` | Streamlit dashboard (viability screener + model comparison + anomaly curves) |
+| `scripts/` | `fetch_data.py`, `build_dataset.py`, `export_results.py`, `export_anomaly_curves.py`, `run_study.ps1`, `summarize_revision.py`, `build_addendum.py` |
+| `tests/test_physics.py` | identity, leakage and split-integrity assertions |
+| `results_revised/` | **all reported results** (see below) |
+| `results_revised/tables/` | feature table, dataset audit, model comparison, per-descriptor fidelity, ablation, λ sweep, statistical tests, downstream probe, uncharacterized-molecule list |
+| `results_revised/figures/` | 300-DPI figures: comparison, per-descriptor R², ablation, λ sweep, ROC/PR curves, quantum feasibility |
+| `results_revised/anomaly/` | `anomaly_metrics.csv`, validation thresholds, ROC/PR curve grids |
+| `results_revised/splits/`, `scalers/` | reproducible split indices and train-only scaler statistics |
+| `results_revised/SUMMARY.md` | generated human-readable summary of every table |
+| `Q-PREP_revised_analysis.ipynb` | executed audit notebook (dataset, splits, sanity checks, final tables) |
+| `Q-PREP_Reviewer_Report.pdf` / `Q-PREP_Fix_Plan.pdf` | the review that motivated v2 and the point-by-point fix plan |
+
+`results_revised/checkpoints/` and `results_revised/embeddings/` are **not** committed
+(they are regenerated by `evaluate.py`); everything needed to read, re-plot or audit the
+reported numbers is committed.
+
+---
+
+## Reproducing
+
+```powershell
+python -m pip install -r requirements.txt
+
+python scripts/fetch_data.py          # QM9 sdf + official uncharacterised list
+python scripts/build_dataset.py       # data/qm9_with_smiles.csv
+
+python evaluate.py                    # full study -> results_revised/
+python evaluate.py --quick            # ~3-minute smoke test
+python evaluate.py --resume           # continue an interrupted study
+
+python -m pytest tests -q
+streamlit run app.py                  # dashboard on results_revised/
 ```
 
-Open the URL printed by Streamlit (usually `http://localhost:8501`).
+Data: `data/qm9_with_smiles.csv` is built from the public QM9 release
+(`gdb9.sdf` + `gdb9.sdf.csv`); it is excluded from the repository because
+`gdb9.sdf` alone is 224 MB.
 
-## Install the package by itself
+---
 
-```bash
-pip install dist/molcompress-0.1.0-py3-none-any.whl
-# or, from this folder: pip install -e .
-```
+## Method details
 
-Then use the simple, scikit-learn-style API:
+1. **Dataset.** 133,885 QM9 rows → remove the 3,054 canonical uncharacterised
+   molecules and 1,819 rows without parsable SMILES (96 overlap) → **129,012 modelled
+   molecules**. All exclusions are logged (`tables/dataset_audit.json`,
+   `tables/uncharacterized_molecules.csv`).
+2. **Identity noise floor** in the raw data: |gap − (lumo − homo)| = 6.9×10⁻⁴ eV mean,
+   2.7×10⁻³ eV max — the measurement resolution every method is judged against.
+3. **Splits.** Random 70/15/15 and Bemis–Murcko scaffold 70/15/15; scaffold groups never
+   cross partitions (asserted in code and tests).
+4. **Scaling.** `StandardScaler` and A/B/C percentile clip bounds fitted on train only,
+   persisted in `scalers/`.
+5. **Architectures.** One documented `QPrepAE`: `11 → 64 → 32 → 3 → 32 → 64 → 11`,
+   SiLU, linear output. Baselines: PCA, Kernel PCA (RBF, γ tuned on validation,
+   8,000-row Nyström-style fit), Linear AE, Vanilla AE (λ = 0).
+6. **Metrics.** Reconstruction MSE in standardized units (primary, scale-independent);
+   fidelity per descriptor in native units (R², MAE, RMSE, MAPE/sMAPE); gap residual
+   reported separately in eV. The legacy mixed-unit "physical MSE" is gone.
+7. **Statistics.** Per-molecule paired Wilcoxon signed-rank vs each baseline; Holm
+   correction across comparisons; 2,000-sample bootstrap 95 % CI for relative
+   improvement.
+8. **Quantum (optional).** 3-qubit `AngleEmbedding` + `StronglyEntanglingLayers` on the
+   latent rescaled to [−1, 1] and multiplied by π — a simulator feasibility check, not
+   a claim of quantum advantage.
 
-```python
-from molcompress import Compressor, load_dataset, features
+---
 
-df, label = load_dataset("qm9.csv")
-X = features(df)
+## Limitations (stated, not hidden)
 
-model = Compressor().fit(X)          # or fit(X_train)
-Z = model.transform(X)               # (n, 3) latent coordinates
-X_hat = model.inverse_transform(Z)   # (n, 11) physical units
-violation = model.violation(X)       # |gap - (lumo - homo)| in eV
-approved = model.approve(X)          # boolean viability flags
-model.save("compressor.pt")
-```
-
-Older names still work: `encode = transform`, `decode = inverse_transform`,
-`reconstruct`, `screen`, `load_dataset`, `compare`.
-
-## Google Colab
-
-Upload `QM9_Comparison.ipynb` to Colab. The first code cell asks you to upload
-`dist/molcompress-0.1.0-py3-none-any.whl` and, optionally, `qm9.csv`. It installs
-the package, runs the comparison, plots both 3D latent spaces, and saves
-artifacts into `/content/artifacts`. The notebook already contains outputs from
-the full 133,885-molecule run, so it can also just be viewed.
-
-To use real QM9 data, place a CSV with columns
-`A,B,C,alpha,homo,lumo,gap,r2,zpve,cv,u0` in this directory (or pass
-`--data /path/to/qm9.csv`). When the electronic descriptors are in Hartree
-(as in `/home/joseph/Downloads/qm9.csv`), the loader converts `homo`, `lumo`
-and `gap` to eV automatically and clips the extreme `A/B/C` rotational
-constants at the 99.9th percentile. Use `--max-samples N` to subsample and
-`--clip-percentile 0` to disable clipping. The executed notebook
-`QM9_Comparison.ipynb` runs the same pipeline on the full 133,885-molecule CSV
-and regenerates the dashboard artefacts.
-
-Useful options:
-
-```bash
-python evaluate.py --data qm9.csv --epochs 600 --physics-weight 2.0 --latent-dim 3
-```
-
-## Scientific design notes
-
-1. **Differentiable inverse scaling.** The network trains on standardised
-   features because QM9 descriptors span ~1e-3 (zpve) to ~1e3 (u0) Hartree.
-   The penalty, however, is computed after unscaling:
-   `x_phys = x_scaled * scale_buffer + mean_buffer`. registered torch buffers
-   keep this operation inside the autograd graph; `StandardScaler.inverse_transform`
-   would convert to NumPy and silently detach the gradient.
-
-2. **Penalty on predictions.** The law is applied to the *reconstructed*
-   `gap`, `lumo`, `homo`, not to the input row. Input rows that already obey the
-   law give a near-zero penalty regardless of the model, so evaluating on
-   inputs would measure nothing.
-
-3. **Fair PCA baseline.** PCA is fitted on the same training split and the same
-   standardisation as the autoencoder. Unscaled PCA would effectively select
-   `u0` alone because of its magnitude.
-
-4. **Two metrics.** Reconstruction MSE is reported in standardised units
-   (primary, scale-independent) and physical units (per-feature detail). The
-   Physical Violation Score is mean `|gap − (lumo − homo)|` of reconstructions
-   in eV, plus std, p95 and max.
-
-5. **Screening decision.** The dashboard takes the **maximum** of (a) the raw
-   input inconsistency and (b) the reconstruction inconsistency. Without (a),
-   a manually mistyped `gap` could be "repaired" by the decoder and falsely
-   approved. The acceptance threshold is calibrated on training data (95th
-   percentile × 1.5, floor 0.05 eV) and adjustable in the sidebar.
-
-6. **Honest interpretation.** In QM9, `gap` is essentially defined as
-   `lumo − homo` (to ~meV numerical precision). The physics term therefore
-   acts as an electronic-structure consistency regulariser on the compressed
-   representation, and becomes a genuine stability filter for user-edited or
-   generated molecules outside the dataset manifold. It is **not** a substitute
-   for DFT validation, and violation scores should not be presented as
-   formation-energy or stability predictions.
-
-## Important scientific caveat (read before presenting)
-
-The law `gap = lumo − homo` is **linear**. PCA is a **linear** projector, so
-if the source data satisfies the identity exactly (QM9 does, to ~meV), then
-for any reconstruction `x̂ = P x`:
-
-    ĝ − (l̂ − ĥ) = P(g − l + h) = 0
-
-i.e. PCA preserves the law *by construction*, yielding a violation of ~0.
-A nonlinear autoencoder has no such guarantee and will typically show a small
-but nonzero violation (well below the 0.05 eV acceptance threshold in our
-runs). Presenting the PINN as "beating PCA on this particular violation" on
-clean QM9 data would be misleading.
-
-What the experiment does show honestly:
-
-- the PINN reconstructs the 11 descriptors substantially better than a
-  3-component linear projection (lower MSE in standardised units);
-- both methods satisfy the law to within a tiny fraction of the threshold on
-  clean data;
-- the viability screener's real value is the **raw-input check**, which catches
-  user-edited or generated molecules whose stated gap contradicts their
-  stated HOMO/LUMO levels — a case where a decoder could otherwise "repair"
-  the inconsistency and falsely approve the molecule.
-
-If a project requires a nonlinear physical law for a headline PINN-vs-PCA
-violation result, use a genuinely nonlinear constraint (e.g. a DFT-derived
-relation) rather than this linear identity.
-
-## Artifacts written by `evaluate.py`
-
-- `artifacts/compressor.pt` — weights, scaler statistics, threshold
-- `artifacts/pca.joblib` — fitted PCA baseline
-- `artifacts/test_embeddings.csv` — PCA/PINN latent coordinates, per-molecule
-  violations and true features, consumed by the dashboard
-- `artifacts/metrics.csv`, `artifacts/metrics.json` — headline results
+* The QM9 gap identity is exact in the data, so **any affine model** (PCA, Linear AE)
+  preserves it by construction. PCA's near-zero violation is not an achievement.
+* The physics penalty trades a small amount of reconstruction accuracy for identity
+  consistency; on reconstruction alone Q-PREP need not beat a Vanilla AE.
+* Kernel PCA is fitted on an 8,000-molecule training subset (kernel memory), so it is a
+  Nyström-style baseline, not the exact full-data solution.
+* Synthetic corruptions are diagnostic probes, not a substitute for an experimental OOD
+  benchmark.
+* The quantum section is a 3-qubit simulator check. It says nothing about quantum
+  advantage.
